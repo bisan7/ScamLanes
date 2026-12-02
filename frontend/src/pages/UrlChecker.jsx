@@ -3,6 +3,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
 import RiskResult from '../components/RiskResult.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import Icon from '../components/Icons.jsx';
 import { analyzeUrl } from '../utils/mockAnalysis.js';
 
 export default function UrlChecker() {
@@ -25,40 +26,52 @@ export default function UrlChecker() {
     }
   };
 
+  const handleClear = () => {
+    setUrl('');
+    setResult(null);
+    setError('');
+  };
+
   return (
     <>
-      <PageHeader icon="🔗" title="URL Security Checker" subtitle="Check a link for common phishing patterns before you click." />
-      <div className="container tool-layout">
-        <form className="card" onSubmit={handleCheck}>
-          <label htmlFor="url" className="label">Website address</label>
-          <input id="url" type="text" value={url} onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://example.com/login" />
-          <div className="actions">
-            <button className="btn btn-primary" type="submit" disabled={!url.trim() || loading}>
-              {loading ? 'Checking...' : 'Check URL'}
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setUrl('http://secure-login-verify-account.xyz/update')}>Use sample URL</button>
-          </div>
-          <div className="notice">🔒 The URL is never opened or visited by ScamLens. It is only inspected as text.</div>
-        </form>
+      <PageHeader icon="link" title="URL Security Checker" subtitle="Check a link for common phishing patterns before you click it." />
 
-        {loading && <Spinner text="Checking URL..." />}
+      <form className="card" onSubmit={handleCheck}>
+        <label htmlFor="url" className="label">Website address</label>
+        <input id="url" type="text" inputMode="url" autoComplete="off" spellCheck="false" value={url}
+          onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/login" />
+        <div className="actions">
+          <button className="btn btn-primary" type="submit" disabled={!url.trim() || loading}>
+            {loading ? 'Analyzing...' : 'Analyze URL'}
+          </button>
+          <button type="button" className="btn btn-ghost" disabled={loading}
+            onClick={() => setUrl('http://secure-login-verify-account.xyz/update')}>Use sample URL</button>
+          <button type="button" className="btn btn-quiet" onClick={handleClear} disabled={loading || (!url && !result && !error)}>
+            <Icon name="x" size={16} /> Clear
+          </button>
+        </div>
+        <div className="notice"><Icon name="lock" size={16} /><p>Submitted URLs are analyzed as text only. They are never opened or visited.</p></div>
+      </form>
 
-        <ErrorMessage message={error} />
+      {loading && <Spinner text="Inspecting URL..." />}
+      <ErrorMessage message={error} />
 
-        {result && (
-          <RiskResult result={result}>
-            <div className="result-section">
-              <h3>URL Details</h3>
-              <div className="details-grid">
-                {result.details.map((d) => (
-                  <div key={d.label}><span className="muted">{d.label}</span><strong>{d.value}</strong></div>
-                ))}
-              </div>
+      {result && (
+        <RiskResult result={result}>
+          <div className="card result-section">
+            <h3><Icon name="info" size={18} /> URL Details</h3>
+            <div className="details-grid">
+              {result.details.map((d) => (
+                <div className="detail" key={d.label}>
+                  <span className="muted">{d.label}</span>
+                  <strong className={d.value === 'Not checked' ? 'not-checked' : ''}>{d.value}</strong>
+                </div>
+              ))}
             </div>
-          </RiskResult>
-        )}
-      </div>
+            <p className="muted small">"Not checked" means this check is not performed, so it says nothing about the URL.</p>
+          </div>
+        </RiskResult>
+      )}
     </>
   );
 }

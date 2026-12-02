@@ -3,6 +3,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
 import RiskResult from '../components/RiskResult.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import Icon from '../components/Icons.jsx';
 import { analyzeQr } from '../utils/mockAnalysis.js';
 
 export default function QRShield() {
@@ -30,6 +31,14 @@ export default function QRShield() {
     setResult(null);
   };
 
+  const reset = () => {
+    setFile(null);
+    setPreview('');
+    setResult(null);
+    setError('');
+    if (inputRef.current) inputRef.current.value = '';
+  };
+
   const handleDrop = (e) => {
     e.preventDefault();
     setDragging(false);
@@ -49,50 +58,67 @@ export default function QRShield() {
     }
   };
 
+  const openPicker = () => inputRef.current.click();
+
   return (
     <>
-      <PageHeader icon="▦" title="QR Shield" subtitle="Check where a QR code leads, without opening it." />
-      <div className="container tool-layout">
-        <div className="card">
-          <div className={`dropzone ${dragging ? 'dragging' : ''}`}
-            onClick={() => inputRef.current.click()}
-            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={handleDrop}>
-            {preview ? (
+      <PageHeader icon="qr" title="QR Shield" subtitle="Check where a QR code leads, without opening it." />
+
+      <div className="card">
+        <div className={`dropzone ${dragging ? 'dragging' : ''} ${preview ? 'has-image' : ''}`}
+          role="button" tabIndex={0} aria-label="Upload a QR code image"
+          onClick={openPicker}
+          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openPicker())}
+          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}>
+          {preview ? (
+            <div className={`qr-frame ${loading ? 'scanning' : ''}`}>
               <img src={preview} alt="Selected QR code preview" className="qr-preview" />
-            ) : (
-              <>
-                <span className="drop-icon">⬆</span>
-                <p><strong>Drag & drop</strong> a QR code image here</p>
-                <p className="muted">or click to browse (PNG or JPG, max 5 MB)</p>
-              </>
-            )}
-            <input ref={inputRef} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => selectFile(e.target.files[0])} />
-          </div>
-          {file && <p className="muted file-name">Selected: {file.name}</p>}
-          <div className="actions">
-            <button className="btn btn-primary" disabled={!file || loading} onClick={handleAnalyze}>
-              {loading ? 'Analyzing...' : 'Analyze QR Code'}
-            </button>
-            {file && <button className="btn btn-ghost" onClick={() => { setFile(null); setPreview(''); setResult(null); setError(''); }}>Remove image</button>}
-          </div>
-          <div className="notice">🔒 QR destinations are never opened automatically. The image is analyzed on the server and is not stored.</div>
-        </div>
-
-        {loading && <Spinner text="Reading QR code..." />}
-
-        <ErrorMessage message={error} />
-
-        {result && (
-          <RiskResult result={result}>
-            <div className="result-section">
-              <h3>Decoded Content</h3>
-              <p className="highlight-box"><code>{result.decoded}</code></p>
+              {loading && <span className="scan-line" aria-hidden="true" />}
             </div>
-          </RiskResult>
-        )}
+          ) : (
+            <>
+              <span className="drop-icon"><Icon name="upload" size={24} /></span>
+              <p><strong>Drag and drop</strong> a QR code image here</p>
+              <p className="muted">or click to browse. PNG or JPG, up to 5 MB.</p>
+            </>
+          )}
+          <input ref={inputRef} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => selectFile(e.target.files[0])} />
+        </div>
+        {file && <p className="muted file-name">Selected: {file.name}</p>}
+        <div className="actions">
+          <button className="btn btn-ghost" onClick={openPicker} disabled={loading}><Icon name="upload" size={16} /> Upload image</button>
+          <button className="btn btn-primary" disabled={!file || loading} onClick={handleAnalyze}>
+            {loading ? 'Scanning...' : 'Scan QR Code'}
+          </button>
+          {file && <button className="btn btn-quiet" onClick={reset} disabled={loading}><Icon name="x" size={16} /> Reset</button>}
+        </div>
+        <div className="notice warn"><Icon name="alert" size={16} /><p>QR codes can hide malicious destinations. Always verify decoded links before opening them.</p></div>
       </div>
+
+      {loading && <Spinner variant="qr" text="Reading QR code..." />}
+      <ErrorMessage message={error} />
+
+      {result && (
+        <RiskResult result={result}>
+          <div className="card result-section">
+            <h3><Icon name="qr" size={18} /> Decoded Content <span className="chip">{result.type === 'url' ? 'URL' : 'Plain text'}</span></h3>
+            <p className="highlight-box"><code>{result.decoded}</code></p>
+            <p className="muted small">The decoded content is shown as text only and has not been opened.</p>
+            {result.details && result.details.length > 0 && (
+              <div className="details-grid">
+                {result.details.map((d) => (
+                  <div className="detail" key={d.label}>
+                    <span className="muted">{d.label}</span>
+                    <strong className={d.value === 'Not checked' ? 'not-checked' : ''}>{d.value}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </RiskResult>
+      )}
     </>
   );
 }
