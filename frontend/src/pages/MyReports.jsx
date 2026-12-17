@@ -6,6 +6,7 @@ import ErrorMessage from '../components/ErrorMessage.jsx';
 import Icon from '../components/Icons.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { authenticatedApi } from '../utils/authenticatedApi.js';
+import IntelligenceMatches from '../components/IntelligenceMatches.jsx';
 
 export default function MyReports() {
   const { token } = useAuth();
@@ -214,6 +215,9 @@ export default function MyReports() {
                     Reviewed: {new Date(report.reviewed_at).toLocaleString()}
                   </p>
                 )}
+                <div className="report-actions">
+  <IntelligenceMatches report={report} token={token} />
+</div>
               </article>
             ))}
           </div>

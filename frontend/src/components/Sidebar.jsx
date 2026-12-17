@@ -11,6 +11,7 @@ export const NAV_ITEMS = [
   { to: '/qr-shield', label: 'QR Shield', icon: 'qr' },
   { to: '/scan-history', label: 'Scan History', icon: 'history' },
   { to: '/my-reports', label: 'My Reports', icon: 'file-text' },
+  { to: '/threat-intelligence', label: 'Threat Intelligence', icon: 'shield-check' },
   { to: '/admin/reports', label: 'Admin Reports', icon: 'shield' },
   { to: '/about', label: 'About / How It Works', icon: 'info' },
 ];

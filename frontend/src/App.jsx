@@ -17,6 +17,7 @@ import About from './pages/About.jsx';
 import ScanHistory from './pages/ScanHistory.jsx';
 import MyReports from './pages/MyReports.jsx';
 import AdminReports from './pages/AdminReports.jsx';
+import ThreatIntelligence from './pages/ThreatIntelligence.jsx';
 
 export default function App() {
   const { pathname } = useLocation();
@@ -77,6 +78,10 @@ export default function App() {
               <Route path="*" element={<Home />} />
               <Route path="/scan-history" element={<ScanHistory />} />
               <Route path="/my-reports" element={<MyReports />} />
+              <Route
+  path="/threat-intelligence"
+  element={<ThreatIntelligence />}
+/>
             </Route>
             <Route element={<ProtectedRoute adminOnly />}>
   <Route path="/admin/reports" element={<AdminReports />} />

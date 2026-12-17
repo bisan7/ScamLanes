@@ -210,3 +210,544 @@ mark { background: rgba(133, 39, 71, 0.55); color: #fff; border-bottom: 2px soli
     padding: 26px 20px;
   }
 }
+
+/* ---------- Threat Intelligence ---------- */
+
+/* Threat Intelligence */
+.threat-intelligence-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  color: var(--text, #F5F1F3);
+}
+
+.threat-intelligence-page .page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.threat-intelligence-page .status-badge,
+.threat-intelligence-page .confirmed-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--low);
+  font-size: 0.8rem;
+}
+
+.threat-intelligence-page .status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--low);
+}
+
+.threat-intelligence-page .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.threat-intelligence-page .stat-card,
+.threat-intelligence-page .content-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.threat-intelligence-page .stat-label,
+.threat-intelligence-page .stat-caption,
+.threat-intelligence-page .result-count {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.threat-intelligence-page .stat-value {
+  display: block;
+  margin: 0.5rem 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.threat-intelligence-page .section-heading,
+.threat-intelligence-page .content-card > .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.threat-intelligence-page .filter-bar {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.threat-intelligence-page .form-input,
+.threat-intelligence-page .filter-select {
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.threat-intelligence-page .form-input {
+  flex: 1;
+}
+
+.threat-intelligence-page .threat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.threat-intelligence-page .threat-card {
+  padding: 1.1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.threat-intelligence-page .threat-card-top,
+.threat-intelligence-page .threat-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.threat-intelligence-page .threat-type {
+  color: var(--rose);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.threat-intelligence-page .threat-content {
+  margin: 1rem 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.threat-intelligence-page .threat-description {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.threat-intelligence-page .state-message {
+  padding: 2rem 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.threat-intelligence-page .error-state {
+  color: var(--high);
+}
+
+.threat-intelligence-page .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 75%);
+}
+
+.threat-intelligence-page .modal-card {
+  width: min(100%, 600px);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+  background: var(--bg-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+}
+
+.threat-intelligence-page .detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.threat-intelligence-page .detail-block {
+  margin-top: 1rem;
+}
+
+.threat-intelligence-page .detail-block p {
+  margin-top: 0.5rem;
+  padding: 0.9rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 700px) {
+  .threat-intelligence-page .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .threat-intelligence-page .page-heading,
+  .threat-intelligence-page .section-heading,
+  .threat-intelligence-page .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .threat-intelligence-page .detail-row {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .threat-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .threat-page-heading,
+  .threat-panel-header {
+    flex-direction: column;
+  }
+
+  .threat-filters {
+    flex-direction: column;
+  }
+
+  .threat-item-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+.threat-intelligence {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.threat-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.threat-page-heading h1 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin-bottom: 0.5rem;
+}
+
+.threat-page-heading p {
+  color: var(--muted);
+  max-width: 650px;
+}
+
+.threat-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--rose);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-2);
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.threat-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.threat-stat {
+  padding: 1.25rem;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.threat-stat span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.threat-stat strong {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 2rem;
+}
+
+.threat-panel {
+  padding: 1.5rem;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.threat-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.threat-panel-header p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+.threat-filters {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.threat-filters input {
+  flex: 1;
+  min-width: 0;
+}
+
+.threat-filters input,
+.threat-filters select {
+  min-height: 44px;
+  padding: 0.7rem 0.9rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+
+.threat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.threat-item {
+  padding: 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  transition: border-color 0.2s;
+}
+
+.threat-item:hover {
+  border-color: var(--burgundy-accent);
+}
+
+.threat-item-top,
+.threat-item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.threat-item-content {
+  margin: 1rem 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.threat-item-description {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.threat-item-footer {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.threat-type-label {
+  color: var(--rose);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.threat-confirmed {
+  color: var(--low);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.threat-state {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.threat-state h3 {
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+/* Intelligence Matching */
+.intelligence-modal {
+  width: min(100%, 680px);
+}
+
+.matching-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.matching-summary strong {
+  font-size: 2rem;
+  color: var(--rose);
+}
+
+.matching-summary span {
+  color: var(--muted);
+}
+
+.matching-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.matching-card {
+  padding: 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.matching-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.similarity-score {
+  color: var(--rose);
+  font-weight: 700;
+}
+
+.matching-content {
+  margin: 1rem 0;
+  padding: 0.85rem;
+  background: var(--bg-2);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.matching-reasons {
+  margin-top: 1rem;
+}
+
+.matching-reasons ul {
+  margin: 0.6rem 0 0 1.2rem;
+  color: var(--muted);
+}
+
+.matching-reasons li {
+  margin-bottom: 0.4rem;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 1rem;
+}
+
+@media (max-width: 600px) {
+  .matching-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+/* Intelligence Matching Modal */
+.intelligence-matches-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.intelligence-matches-backdrop .intelligence-modal {
+  width: 100%;
+  max-width: 680px;
+  max-height: 85vh;
+  overflow-y: auto;
+  margin: auto;
+  padding: 1.5rem;
+  background: var(--bg-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.intelligence-matches-backdrop .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.intelligence-matches-backdrop .matching-card {
+  width: 100%;
+}
+
+.intelligence-matches-backdrop .detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.intelligence-matches-backdrop .matching-content {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .intelligence-matches-backdrop {
+    padding: 0.75rem;
+  }
+
+  .intelligence-matches-backdrop .intelligence-modal {
+    padding: 1rem;
+  }
+
+  .intelligence-matches-backdrop .detail-row {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}
