@@ -5,9 +5,15 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-
+from app.api.auth_routes import router as auth_router
+from app.database.init_db import init_db
 from app.api.routes import router
 from app.errors import AnalysisError
+from app.api.scan_routes import router as scan_router
+from app.api.report_routes import router as report_router
+from app.api.threat_routes import router as threat_router
+from app.api.intelligence_routes import router as intelligence_router
+
 
 logger = logging.getLogger("scamlens")
 
@@ -23,7 +29,7 @@ def create_app() -> FastAPI:
     )
 
     origins = [o.strip() for o in os.getenv("SCAMLENS_CORS_ORIGINS", DEFAULT_ORIGINS).split(",") if o.strip()]
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["*"])
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["*"])
 
     @app.exception_handler(AnalysisError)
     async def handle_analysis_error(request: Request, exc: AnalysisError):
@@ -47,8 +53,17 @@ def create_app() -> FastAPI:
         logger.error("Unhandled %s on %s", type(exc).__name__, request.url.path)
         return JSONResponse(status_code=500,
                             content={"detail": "Something went wrong while analyzing. Please try again."})
+    @app.on_event("startup")
+    def startup():
+        if os.getenv("SCAMLENS_SKIP_DB_INIT") != "1":
+            init_db()
 
+    app.include_router(auth_router)
     app.include_router(router)
+    app.include_router(scan_router)
+    app.include_router(report_router)
+    app.include_router(threat_router)
+    app.include_router(intelligence_router)
     return app
 
 

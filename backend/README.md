@@ -1,165 +1,198 @@
 # ScamLens Backend
 
-FastAPI backend for ScamLens. It provides three analysis endpoints: messages, URLs and QR codes.
-Detection is **rule-based and explainable**. Nothing is stored, no database is used, and no
-submitted URL is ever opened.
+ScamLens is a web-based scam detection and investigation platform built with **FastAPI**, **Python**, **SQLAlchemy**, and **SQLite**.
+
+The backend provides explainable scam analysis, user authentication, scan history, scam reporting, administrative review, and threat intelligence matching.
+
+## Features
+
+- **Message Analyzer:** Detects suspicious phrases, urgency, requests for sensitive information, and suspicious links.
+- **URL Security Checker:** Examines URL structure and suspicious patterns without opening or visiting the URL.
+- **QR Shield:** Decodes uploaded QR images and analyzes their destinations without opening links.
+- **Authentication:** User registration, login, JWT-based authentication, and role-based access control.
+- **Scan History:** Stores and retrieves authenticated users' scan records.
+- **Scam Reporting:** Allows users to submit suspicious messages and URLs and track report statuses.
+- **Admin Investigation:** Allows administrators to review reports, add notes, and mark reports as Pending, Confirmed, or Rejected.
+- **Threat Intelligence:** Displays confirmed reports.
+- **Intelligence Matching:** Identifies similar reports using exact URL matches, shared domains, and suspicious phrase similarity.
+
+## Technologies
+
+- Python
+- FastAPI
+- SQLAlchemy
+- SQLite
+- Pydantic
+- JWT
+- Argon2 password hashing
+- OpenCV
+- Pytest
 
 ## Requirements
-- Python 3.10 or newer
 
-## Setup (Windows PowerShell)
+- Python 3.10 or newer
+- pip
+
+## Installation (Windows PowerShell)
+
+From the project root:
+
 ```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
-macOS / Linux: `python3 -m venv .venv && source .venv/bin/activate`.
 
-If PowerShell blocks the activate script:
-`Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`
+If PowerShell blocks virtual environment activation:
 
-## Run the server
 ```powershell
-uvicorn app.main:app --reload
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
+
+## Environment Configuration
+
+Create a `.env` file inside the `backend` directory.
+
+```env
+SCAMLENS_SECRET_KEY=replace_with_a_random_secret_at_least_32_characters
+SCAMLENS_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+```
+
+Use a strong, randomly generated secret key of at least 32 characters. Never commit the `.env` file or share its contents.
+
+The application uses SQLite by default. The database file is created in the project root.
+
+## Create an Admin Account
+
+Set these variables in `backend/.env`:
+
+```env
+SCAMLENS_ADMIN_USERNAME=admin
+SCAMLENS_ADMIN_EMAIL=admin@example.com
+SCAMLENS_ADMIN_PASSWORD=your_secure_password
+```
+
+The password must contain at least 12 characters.
+
+Run from the `backend` directory:
+
+```powershell
+python -m app.core.create_admin
+```
+
+## Run the Server
+
+From the `backend` directory, with the virtual environment activated:
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
 - API: http://127.0.0.1:8000
-- Swagger docs: http://127.0.0.1:8000/docs
+- Swagger documentation: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
 
-CORS allows the Vite dev server (`http://localhost:5173` and `http://127.0.0.1:5173`).
-To allow other origins set `SCAMLENS_CORS_ORIGINS` (comma-separated).
+## Run Tests
 
-## Run the tests
+From the project root:
+
 ```powershell
-pytest
+python -m pytest backend\tests -q
 ```
 
-## Endpoints
-| Method | Path | Purpose |
-| --- | --- | --- |
+Tests use an isolated in-memory SQLite database.
+
+## API Endpoints
+
+### General and Analysis
+
+| Method | Endpoint | Description |
+|---|---|---|
 | GET | `/api/health` | Health check |
-| POST | `/api/analyze/message` | Analyze message text (JSON) |
-| POST | `/api/analyze/url` | Analyze a URL as text (JSON) |
-| POST | `/api/analyze/qr` | Decode and analyze a QR image (multipart) |
+| POST | `/api/analyze/message` | Analyze message text |
+| POST | `/api/analyze/url` | Analyze URL structure |
+| POST | `/api/analyze/qr` | Decode and analyze a QR image |
 
-### Message
-```json
-POST /api/analyze/message
-{ "text": "Your account is suspended. Verify immediately." }
-```
-```json
-{
-  "score": 50, "level": "Medium",
-  "indicators": ["Creates urgency or pressure", "Asks you to verify account details"],
-  "phrases": ["immediately", "account is suspended", "Verify immediately"],
-  "urls": [],
-  "recommendations": ["Be cautious: verify the sender through another channel.", "..."]
-}
-```
+### Authentication
 
-### URL
-```json
-POST /api/analyze/url
-{ "url": "http://secure-login-example.xyz" }
-```
-```json
-{
-  "score": 65, "level": "Medium",
-  "indicators": ["Does not use a secure HTTPS connection",
-                 "Uses a top-level domain often seen in scams",
-                 "Contains sensitive keywords (login, verify, bank...)"],
-  "details": [{ "label": "Protocol", "value": "HTTP" }, "..."],
-  "recommendations": ["..."]
-}
-```
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a user |
+| POST | `/api/auth/login` | Authenticate and receive a JWT |
+| GET | `/api/auth/me` | Get current user information |
+| GET | `/api/auth/admin-check` | Verify administrator access |
 
-### QR
-```
-POST /api/analyze/qr   (multipart/form-data, field name: file)
-```
-```json
-{
-  "decoded": "https://example.com", "type": "url",
-  "score": 15, "level": "Low",
-  "indicators": ["QR codes hide the destination until scanned, so it needs verification"],
-  "recommendations": ["Do not open the link until you verify its destination.", "..."],
-  "details": [ "..." ]
-}
+### Scan History
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/scans/` | Save a scan |
+| GET | `/api/scans/` | Retrieve the current user's scans |
+| DELETE | `/api/scans/{scan_id}` | Delete a scan |
+
+### Scam Reports
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/reports/` | Submit a scam report |
+| GET | `/api/reports/my` | Retrieve the current user's reports |
+| GET | `/api/reports/` | Retrieve all reports (Admin) |
+| PATCH | `/api/reports/{report_id}/review` | Review a report (Admin) |
+
+### Threat Intelligence
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/threats/` | Retrieve confirmed threat reports |
+| GET | `/api/intelligence/matches/{report_id}` | Find similar reports |
+
+Protected endpoints require a bearer token:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-### Errors
-All errors return `{ "detail": "<user-friendly message>" }`.
+Regular users can access their own reports and matching results. Matching results for regular users include only Confirmed reports. Administrators can review all report statuses.
 
-| Status | Meaning |
-| --- | --- |
-| 400 | Empty file |
-| 413 | File over 5 MB, or image resolution too large |
-| 415 | Not a PNG/JPG image |
-| 422 | Invalid input, invalid URL, unreadable image, or no QR code found |
-| 500 | Unexpected error (details are never exposed) |
+## Analysis Limitations
 
-## Risk scoring
-The score (0-98) is the sum of the weights of the suspicious indicators found.
-**It is not a probability that content is malicious, and a low score never proves safety.**
+- Detection is rule-based and explainable, not a guarantee that content is malicious or safe.
+- Domain age, reputation, and blacklist checks are not currently performed.
+- URLs are analyzed as text and are never fetched, resolved, or opened.
+- QR decoding supports one QR code per image.
+- Very small or blurry QR codes may fail to decode.
 
-| Level | Score |
-| --- | --- |
-| Low | below 35 |
-| Medium | 35 to 69 |
-| High | 70 or above |
+## Security and Privacy
 
-Every analysis starts at a base score of 5.
+- Passwords are stored as secure Argon2 hashes.
+- Authentication uses signed JWT access tokens.
+- Protected endpoints enforce user and administrator permissions.
+- Users can access only their own scan history and reports.
+- Regular users cannot view unconfirmed reports through intelligence matching.
+- Uploaded QR images are processed for analysis; scan and report records are stored in the database.
+- Submitted URLs are never opened or fetched by the analysis service.
 
-**Message rules**
+## Project Structure
 
-| Indicator | Points |
-| --- | --- |
-| Urgency (urgent, immediately, act now, within 24 hours...) | +20 |
-| Account verification / suspension wording | +25 |
-| Unusual payment methods (gift card, wire transfer, crypto...) | +25 |
-| Unrealistic reward (you have won, prize, lottery...) | +20 |
-| Requests for password, OTP, PIN, card number, CVV | +20 |
-| Contains a link | +15 |
-
-**URL rules**
-
-| Indicator | Points |
-| --- | --- |
-| HTTP instead of HTTPS | +20 |
-| No protocol given | +10 |
-| IP address instead of domain | +30 |
-| `@` in the address | +20 |
-| Suspicious TLD (xyz, top, click, work, tk...) | +20 |
-| Sensitive keywords (login, verify, bank, wallet...) | +20 |
-| Link shortener | +15 |
-| Punycode (`xn--`) domain | +15 |
-| 3 or more hyphens in the domain | +10 |
-| URL longer than 75 characters | +10 |
-
-**QR rules**
-- The QR image is decoded with OpenCV. If the content is a URL it uses the URL rules plus **+10**
-  because a QR code hides its destination.
-- If the content is not a URL, it is analyzed with the message rules. Dangerous payloads such as
-  `javascript:` add **+50**.
-
-## Security and privacy
-- URLs are parsed as text only: never fetched, resolved, or redirected.
-- Messages and uploaded images are processed in memory and never stored or logged.
-- Limits: 5000 characters per message, 2048 per URL, 5 MB and 25 megapixels per image.
-- Uploads are validated by file extension and by actual file signature (PNG/JPEG).
-
-## Structure
+```text
+backend/
+├── app/
+│   ├── api/
+│   ├── core/
+│   ├── database/
+│   ├── models/
+│   ├── schemas/
+│   ├── services/
+│   └── main.py
+├── tests/
+├── requirements.txt
+└── README.md
 ```
-app/main.py        app setup, CORS, error handlers
-app/api/routes.py  HTTP endpoints (thin)
-app/services/      message / url / qr analysis (no web code, easy to test)
-app/schemas/       Pydantic request and response models
-app/utils/risk.py  levels and recommendations
-tests/             pytest tests
-```
-A database can be added later behind the routes without changing the services.
 
-## Known limitations
-- Rule-based: it cannot detect every scam, and it can flag legitimate content.
-- No domain-age, reputation or blacklist lookups (these are reported as "Not checked").
-- QR decoding handles one QR code per image, and blurry or very small codes may fail.
+## Future Improvements
+
+- Domain age and reputation integrations.
+- External threat intelligence feeds.
+- More advanced scam detection techniques.
+- Automated notifications for newly confirmed threats.
