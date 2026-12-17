@@ -148,7 +148,11 @@ def compare_reports(target: Report, existing: Report):
     }
 
 
-def find_similar_reports(report_id: int, db: Session):
+def find_similar_reports(
+    report_id: int,
+    db: Session,
+    include_unconfirmed: bool = False,
+):
     target = (
         db.query(Report)
         .filter(Report.id == report_id)
@@ -158,11 +162,16 @@ def find_similar_reports(report_id: int, db: Session):
     if not target:
         return None
 
-    existing_reports = (
-        db.query(Report)
-        .filter(Report.id != report_id)
-        .all()
+    query = db.query(Report).filter(
+        Report.id != report_id
     )
+
+    if not include_unconfirmed:
+        query = query.filter(
+            Report.status == "Confirmed"
+        )
+
+    existing_reports = query.all()
 
     matches = []
 

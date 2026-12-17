@@ -1,5 +1,4 @@
-
-from fastapi import APIRouter, Depends, HTTPException
+ضfrom fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.auth_dependencies import get_current_user
@@ -42,7 +41,11 @@ def get_report_matches(
             detail="You are not allowed to analyze this report.",
         )
 
-    matches = find_similar_reports(report_id, db)
+    matches = find_similar_reports(
+        report_id,
+        db,
+        include_unconfirmed=current_user.role == "admin",
+    )
 
     return {
         "report_id": report_id,
