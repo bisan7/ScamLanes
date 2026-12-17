@@ -1,4 +1,4 @@
-ضfrom fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.auth_dependencies import get_current_user

@@ -55,7 +55,8 @@ def create_app() -> FastAPI:
                             content={"detail": "Something went wrong while analyzing. Please try again."})
     @app.on_event("startup")
     def startup():
-        init_db()
+        if os.getenv("SCAMLENS_SKIP_DB_INIT") != "1":
+            init_db()
 
     app.include_router(auth_router)
     app.include_router(router)
