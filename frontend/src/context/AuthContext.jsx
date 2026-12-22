@@ -43,6 +43,16 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  useEffect(() => {
+    const onExpired = () => {
+      sessionStorage.setItem('scamlens_session_expired', '1');
+      logout();
+    };
+
+    window.addEventListener('scamlens:session-expired', onExpired);
+    return () => window.removeEventListener('scamlens:session-expired', onExpired);
+  }, [logout]);
+
   const login = useCallback(async (email, password) => {
     const data = await apiRequest('/api/auth/login', {
       method: 'POST',

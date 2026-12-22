@@ -1,7 +1,7 @@
 
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.common import UtcDatetime
 
 
 class ReportCreate(BaseModel):
@@ -25,5 +25,5 @@ class ReportResponse(BaseModel):
     description: str | None
     status: str
     admin_note: str | None
-    created_at: datetime
-    reviewed_at: datetime | None
+    created_at: UtcDatetime
+    reviewed_at: UtcDatetime | None

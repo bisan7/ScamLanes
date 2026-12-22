@@ -1,10 +1,19 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [expired] = useState(() => sessionStorage.getItem('scamlens_session_expired'));
+  const notice = expired
+    ? 'Your session expired. Please sign in again.'
+    : location.state?.message;
+
+  useEffect(() => {
+    sessionStorage.removeItem('scamlens_session_expired');
+  }, []);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,6 +43,8 @@ export default function Login() {
         <p className="auth-description">
           Sign in to access your security dashboard.
         </p>
+
+        {notice && <p className="success-message" role="status">{notice}</p>}
 
         <form onSubmit={handleSubmit}>
           <label className="label" htmlFor="login-email">Email address</label>

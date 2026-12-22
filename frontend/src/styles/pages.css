@@ -751,3 +751,32 @@ mark { background: rgba(133, 39, 71, 0.55); color: #fff; border-bottom: 2px soli
     gap: 0.3rem;
   }
 }
+/* ---------- History and reports ---------- */
+.page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.75rem 0 1rem; }
+.history-list { display: grid; gap: 1rem; }
+.card > .history-list { gap: 0; }
+.card > .history-list > .history-item { display: flex; justify-content: space-between; gap: 1.5rem; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+.card > .history-list > .history-item:first-child { padding-top: 0; }
+.card > .history-list > .history-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.card > .history-list > .history-item > div:first-child { min-width: 0; }
+.card > .history-list > .history-item > .history-result { flex-direction: column; align-items: flex-end; flex: none; gap: 0.25rem; }
+.history-result { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.history-item p { margin: 0.4rem 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.report-content { padding: 0.75rem 1rem; background: var(--bg-2); border-radius: 10px; }
+.report-meta { display: flex; flex-wrap: wrap; gap: 1rem; }
+.report-review, .report-actions { margin-top: 1rem; }
+.status-badge { border: 1px solid var(--border-strong); border-radius: 999px; padding: 0.2rem 0.8rem; font-size: 0.8rem; font-weight: 600; }
+.status-confirmed { color: var(--high); }
+.status-rejected { color: var(--muted); }
+.status-pending { color: var(--medium); }
+select.input, textarea.textarea { width: 100%; margin-bottom: 1rem; }
+select.input { background: var(--bg-2); color: var(--text); border: 1px solid var(--border-strong); border-radius: 10px; padding: 0.75rem 1rem; font: inherit; }
+textarea.textarea { min-height: 90px; }
+.success-message { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0; color: var(--low); }
+.empty-state { text-align: center; }
+.auth-loading { min-height: 60vh; display: grid; place-content: center; justify-items: center; gap: 0.75rem; }
+.btn-secondary { background: rgba(214, 160, 174, 0.07); border-color: var(--border-strong); color: var(--text); }
+@media (max-width: 520px) {
+  .card > .history-list > .history-item { flex-direction: column; }
+  .card > .history-list > .history-item > .history-result { align-items: flex-start; }
+}

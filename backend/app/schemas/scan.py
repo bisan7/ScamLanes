@@ -1,7 +1,7 @@
 
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.common import UtcDatetime
 
 
 class ScanCreate(BaseModel):
@@ -21,4 +21,4 @@ class ScanResponse(BaseModel):
     risk_score: int
     risk_level: str
     result_json: str
-    created_at: datetime
+    created_at: UtcDatetime

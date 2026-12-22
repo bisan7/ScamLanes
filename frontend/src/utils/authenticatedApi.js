@@ -24,6 +24,10 @@ export async function authenticatedApi(path, token, options = {}) {
     );
   }
 
+  if (response.status === 401) {
+    window.dispatchEvent(new Event('scamlens:session-expired'));
+  }
+
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {

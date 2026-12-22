@@ -8,9 +8,11 @@ from app.schemas.auth import RegisterRequest
 
 
 def register_user(payload: RegisterRequest, db: Session) -> User:
+    email = str(payload.email).lower()
+
     existing_user = db.query(User).filter(
         or_(
-            User.email == payload.email,
+            User.email == email,
             User.username == payload.username
         )
     ).first()
@@ -20,7 +22,7 @@ def register_user(payload: RegisterRequest, db: Session) -> User:
 
     user = User(
         username=payload.username,
-        email=str(payload.email).lower(),
+        email=email,
         hashed_password=hash_password(payload.password),
         role="user",
     )

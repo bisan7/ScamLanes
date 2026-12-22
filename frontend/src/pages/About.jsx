@@ -3,7 +3,7 @@ import Icon from '../components/Icons.jsx';
 
 const STEPS = [
   { n: 1, title: 'Submit', text: 'Paste a message, enter a URL, or upload a QR code image.' },
-  { n: 2, title: 'Analyze', text: 'The backend applies transparent, rule-based checks. Nothing is opened or stored.' },
+  { n: 2, title: 'Analyze', text: 'The backend applies transparent, rule-based checks. Links are never opened, and signed-in users\' results are saved to their private history.' },
   { n: 3, title: 'Review', text: 'Get a risk level, the indicators behind it, and clear next steps.' },
 ];
 
