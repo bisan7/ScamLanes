@@ -115,6 +115,10 @@ def analyze_qr(data: bytes, filename: str) -> dict:
     decoded = decode_qr(img)
     if not decoded:
         raise AnalysisError(422, "No QR code was detected. Try a clearer, well-lit image of the QR code.")
+    return analyze_decoded(decoded)
+
+
+def analyze_decoded(decoded: str) -> dict:
     decoded = decoded.strip()
     result = _analyze_decoded_url(decoded) if _URL_LIKE.match(decoded) else None
     if result is None:

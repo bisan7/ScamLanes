@@ -24,3 +24,5 @@ dist/
 # Operating system
 .DS_Store
 Thumbs.db
+
+evaluation/data/

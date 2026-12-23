@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core import rate_limit
 from app.core.security import create_access_token
 from app.database.connection import get_db
 from app.schemas.auth import (
@@ -34,15 +35,24 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    key = str(payload.email).lower()
+    if rate_limit.is_blocked(key):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many failed attempts. Try again in 5 minutes.",
+        )
+
     user = authenticate_user(payload.email, payload.password, db)
 
     if not user:
+        rate_limit.record_failure(key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    rate_limit.clear(key)
     token = create_access_token(str(user.id))
 
     return {

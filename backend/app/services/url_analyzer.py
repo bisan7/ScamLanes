@@ -8,9 +8,23 @@ from app.utils.risk import NO_INDICATORS, clamp_score, level_from_score, recomme
 MAX_URL_LENGTH = 2048
 BASE_SCORE = 5
 
-SUSPICIOUS_TLDS = {"xyz", "top", "click", "work", "tk", "gq", "ml", "cf", "ga", "icu", "buzz", "loan"}
+SUSPICIOUS_TLDS = {"xyz", "top", "click", "work", "tk", "gq", "ml", "cf", "ga", "icu", "buzz", "loan",
+                   "cyou", "sbs", "cfd", "rest", "cam", "monster", "quest"}
 SENSITIVE_KEYWORDS = ("login", "signin", "verify", "secure", "update", "account", "bank", "wallet", "password")
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "cutt.ly", "is.gd", "ow.ly", "rebrand.ly", "buff.ly"}
+
+# Well-known names that scammers often imitate.
+BRANDS = ("paypal", "google", "apple", "microsoft", "amazon", "facebook", "instagram", "netflix",
+          "whatsapp", "dhl", "fedex", "usps", "binance", "coinbase", "metamask", "roblox", "telegram", "garanti", "ziraat", "akbank", "isbank")
+OFFICIAL_SUFFIXES = {"com", "net", "org", "io", "com.tr", "co.uk", "tr"}
+LOOKALIKE_CHARS = str.maketrans({"0": "o", "1": "l", "3": "e", "5": "s"})
+
+# Anyone can publish a page on these, so the host name says little about the owner.
+FREE_HOSTS = (
+    "weebly.com", "wixsite.com", "vercel.app", "netlify.app", "pages.dev", "workers.dev", "web.app",
+    "firebaseapp.com", "github.io", "blogspot.com", "r2.dev", "webflow.io", "glitch.me",
+    "godaddysites.com", "square.site", "000webhostapp.com", "trycloudflare.com", "ngrok-free.app",
+)
 
 _LABEL = re.compile(r"^(?!-)[\w-]{1,63}(?<!-)$")
 _TLD = re.compile(r"^(?:[^\W\d_]{2,}|xn--[a-z0-9-]+)$", re.IGNORECASE)
@@ -35,6 +49,16 @@ def _is_valid_host(host: str) -> bool:
     labels = host.split(".")
     return (len(host) <= 253 and len(labels) >= 2
             and all(_LABEL.match(label) for label in labels) and bool(_TLD.match(labels[-1])))
+
+
+def _imitates_brand(host: str) -> bool:
+    labels = host.lower().split(".")
+    size = 3 if len(labels) > 2 and len(labels[-1]) == 2 and labels[-2] in {"com", "co", "org", "net"} else 2
+    name, suffix = labels[-size], ".".join(labels[-size + 1:])
+    if name in BRANDS and suffix in OFFICIAL_SUFFIXES:
+        return False
+    tokens = re.split(r"[.-]", host.lower())
+    return any(t.translate(LOOKALIKE_CHARS).replace("rn", "m") in BRANDS for t in tokens)
 
 
 def parse_url(raw: str):
@@ -91,6 +115,9 @@ def analyze_url(raw: str) -> dict:
     flag(host.replace("xn--", "").count("-") >= 3, 10, "Domain contains many hyphens")
     flag(any(label.startswith("xn--") for label in host.split(".")), 15,
          "Uses an internationalized (punycode) domain that can imitate another site")
+    flag(not is_ip and _imitates_brand(host), 40, "Domain appears to imitate a well-known brand")
+    flag(any(host.endswith("." + h) for h in FREE_HOSTS), 30,
+         "Hosted on a free platform that anyone can publish on")
     flag(len(url) > 75, 10, "Unusually long URL")
 
     score = clamp_score(score)

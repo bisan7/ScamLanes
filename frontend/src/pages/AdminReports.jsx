@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
+import IntelligenceMatches from '../components/IntelligenceMatches.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import Icon from '../components/Icons.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -193,6 +194,10 @@ export default function AdminReports() {
                   </p>
                 </div>
               )}
+
+              <div className="report-actions">
+                <IntelligenceMatches report={report} token={token} />
+              </div>
 
               {report.reviewed_at && (
                 <p className="muted small">

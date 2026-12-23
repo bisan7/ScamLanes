@@ -6,6 +6,7 @@ from app.api.auth_dependencies import get_current_user
 from app.database.connection import get_db
 from app.models import User
 from app.schemas.scan import ScanCreate, ScanResponse
+from app.services.url_analyzer import InvalidUrlError
 from app.services.scan_service import (
     create_scan,
     get_user_scans,
@@ -21,7 +22,10 @@ def save_scan(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return create_scan(payload, current_user.id, db)
+    try:
+        return create_scan(payload, current_user.id, db)
+    except InvalidUrlError:
+        raise HTTPException(status_code=422, detail="Invalid URL.")
 
 
 @router.get("/", response_model=list[ScanResponse])

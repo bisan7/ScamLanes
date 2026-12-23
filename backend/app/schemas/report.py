@@ -27,3 +27,18 @@ class ReportResponse(BaseModel):
     admin_note: str | None
     created_at: UtcDatetime
     reviewed_at: UtcDatetime | None
+
+
+class ThreatResponse(BaseModel):
+    """A confirmed threat as other users see it: no reporter identity."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    report_type: str
+    content: str
+    description: str | None
+    status: str
+    admin_note: str | None
+    created_at: UtcDatetime
+    reviewed_at: UtcDatetime | None

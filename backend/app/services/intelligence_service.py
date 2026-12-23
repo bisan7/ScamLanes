@@ -5,6 +5,8 @@ from urllib.parse import urlsplit
 from sqlalchemy.orm import Session
 
 from app.models import Report
+from app.services.message_analyzer import extract_urls
+from app.services.url_analyzer import SHORTENERS
 
 
 STOP_WORDS = {
@@ -47,89 +49,61 @@ def normalize_url(value: str):
         return None
 
 
-def extract_domains(value: str):
-    urls = re.findall(
-        r"(?:https?://)?(?:www\.)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:/[^\s]*)?",
-        value or "",
-        re.IGNORECASE,
-    )
+# Many unrelated links share these hosts, so the host alone proves nothing.
+SHARED_HOSTS = SHORTENERS | {
+    "google.com", "docs.google.com", "drive.google.com", "forms.gle", "wa.me", "t.me",
+    "facebook.com", "instagram.com", "github.com",
+}
 
-    domains = set()
 
-    for url in urls:
-        try:
-            if not url.startswith(("http://", "https://")):
-                url = "https://" + url
+def extract_links(value: str):
+    """Full links and their hosts. Email addresses are not links."""
+    links, domains = set(), set()
 
-            parsed = urlsplit(url)
-            hostname = (parsed.hostname or "").lower()
-
-            if hostname.startswith("www."):
-                hostname = hostname[4:]
-
-            if hostname:
-                domains.add(hostname)
-
-        except ValueError:
+    for url in extract_urls(value or ""):
+        normalized = normalize_url(url)
+        if not normalized:
             continue
+        links.add(normalized)
+        host = (urlsplit(normalized).hostname or "").removeprefix("www.")
+        if host not in SHARED_HOSTS:
+            domains.add(host)
 
-    return domains
+    return links, domains
 
 
 def get_tokens(value: str):
-    words = re.findall(
-        r"\b[a-zA-Z]{3,}\b",
-        (value or "").lower()
-    )
+    words = re.findall(r"[^\W\d_]{3,}", (value or "").lower())
 
-    return {
-        word for word in words
-        if word not in STOP_WORDS
-    }
+    return {word for word in words if word not in STOP_WORDS}
 
 
 def compare_reports(target: Report, existing: Report):
     reasons = []
     score = 0
 
-    target_urls = extract_domains(target.content)
-    existing_urls = extract_domains(existing.content)
+    target_links, target_domains = extract_links(target.content)
+    existing_links, existing_domains = extract_links(existing.content)
 
-    target_normalized = normalize_url(target.content)
-    existing_normalized = normalize_url(existing.content)
-
-    # Exact URL match
-    if (
-        target_normalized
-        and existing_normalized
-        and target_normalized == existing_normalized
-    ):
+    if target_links & existing_links:
         reasons.append("Exact URL match")
-        score = max(score, 100)
+        score = 100
+    elif target_domains & existing_domains:
+        reasons.append("Same domain match")
+        score = 80
 
-    # Same domain match
-    if target_urls.intersection(existing_urls):
-        if "Exact URL match" not in reasons:
-            reasons.append("Same domain match")
-
-        score = max(score, 80)
+    if target.content.strip().lower() == existing.content.strip().lower():
+        if not reasons:
+            reasons.append("Identical content")
+        score = 100
 
     # Similar suspicious phrases
-    target_text = f"{target.content} {target.description or ''}"
-    existing_text = f"{existing.content} {existing.description or ''}"
-
-    target_tokens = get_tokens(target_text)
-    existing_tokens = get_tokens(existing_text)
-
-    shared_tokens = target_tokens.intersection(existing_tokens)
+    target_tokens = get_tokens(f"{target.content} {target.description or ''}")
+    existing_tokens = get_tokens(f"{existing.content} {existing.description or ''}")
+    shared_tokens = target_tokens & existing_tokens
 
     if len(shared_tokens) >= 3:
-        union = target_tokens.union(existing_tokens)
-
-        similarity = (
-            len(shared_tokens) / len(union)
-            if union else 0
-        )
+        similarity = len(shared_tokens) / len(target_tokens | existing_tokens)
 
         if similarity >= 0.35:
             reasons.append("Similar suspicious phrases")

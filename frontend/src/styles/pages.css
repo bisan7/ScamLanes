@@ -780,3 +780,13 @@ textarea.textarea { min-height: 90px; }
   .card > .history-list > .history-item { flex-direction: column; }
   .card > .history-list > .history-item > .history-result { align-items: flex-start; }
 }
+
+/* ---------- Sidebar account ---------- */
+.sidebar-account { flex-shrink: 0; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.sidebar-user { display: flex; flex-direction: column; min-width: 0; font-size: 0.85rem; }
+.sidebar-user strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-user span { color: var(--muted); font-size: 0.75rem; text-transform: capitalize; }
+.sidebar-logout { flex-shrink: 0; padding: 0.4rem 0.6rem; }
+
+/* Arabic text reads right to left */
+textarea, .history-item p { unicode-bidi: plaintext; }

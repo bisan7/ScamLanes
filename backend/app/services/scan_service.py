@@ -5,16 +5,24 @@ from sqlalchemy.orm import Session
 
 from app.models import Scan
 from app.schemas.scan import ScanCreate
+from app.services.message_analyzer import analyze_message
+from app.services.qr_analyzer import analyze_decoded
+from app.services.url_analyzer import analyze_url
+
+ANALYZERS = {"message": analyze_message, "url": analyze_url, "qr": analyze_decoded}
 
 
 def create_scan(payload: ScanCreate, user_id: int, db: Session) -> Scan:
+    # The score is computed here: values sent by the browser are not trusted.
+    result = ANALYZERS[payload.scan_type](payload.input_data)
+
     scan = Scan(
         user_id=user_id,
         scan_type=payload.scan_type,
         input_data=payload.input_data,
-        risk_score=payload.risk_score,
-        risk_level=payload.risk_level,
-        result_json=payload.result_json,
+        risk_score=result["score"],
+        risk_level=result["level"],
+        result_json=json.dumps(result, ensure_ascii=False),
     )
 
     db.add(scan)
